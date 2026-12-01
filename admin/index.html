@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — Hamdan Mobiles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginView" class="admin-login">
+  <div class="eyebrow">Admin access</div>
+  <h2 style="margin-bottom:6px">Hamdan Mobiles</h2>
+  <p style="color:var(--muted);font-size:.9rem;margin-bottom:22px">Sign in to manage phones, inquiries, and orders.</p>
+  <form id="loginForm">
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="loginEmail" required autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPassword" required autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" type="submit">Sign in</button>
+    <div class="form-error" id="loginError" style="display:none"></div>
+  </form>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardView" class="admin-wrap" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+    <div>
+      <div class="eyebrow">Admin panel</div>
+      <h1 style="font-size:1.6rem">Hamdan Mobiles</h1>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span id="adminEmail" style="font-size:.82rem;color:var(--muted)"></span>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <div class="admin-tabs">
+    <button data-tab="products" class="active">Products</button>
+    <button data-tab="inquiries">Inquiries <span id="newBadge"></span></button>
+    <button data-tab="orders">Orders</button>
+  </div>
+
+  <!-- Products -->
+  <div id="tab-products" class="tab-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="font-size:1.15rem">Products</h2>
+      <button class="btn btn-gold btn-sm" id="addProductBtn">+ Add product</button>
+    </div>
+    <div id="productFormWrap" style="display:none;margin-bottom:22px">
+      <form class="form-card" id="productForm">
+        <input type="hidden" id="pf_id">
+        <div class="form-row">
+          <div class="field"><label>Name *</label><input id="pf_name" required placeholder="iPhone 15 Pro Max"></div>
+          <div class="field"><label>Brand *</label>
+            <select id="pf_brand" required><option>Apple</option><option>Samsung</option><option>Google</option><option>Other</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Storage</label>
+            <select id="pf_storage"><option value="">—</option><option>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option></select>
+          </div>
+          <div class="field"><label>PTA Status</label>
+            <select id="pf_pta"><option>PTA Approved</option><option>Non-PTA</option><option>JV</option><option>Factory Unlock</option><option>CPID</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Condition</label>
+            <select id="pf_condition"><option>New</option><option>Open Box</option><option>Used - Mint</option><option>Used - Good</option></select>
+          </div>
+          <div class="field"><label>Battery Health</label><input id="pf_battery" placeholder="e.g. 92%"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Price type</label>
+            <select id="pf_pricetype"><option value="range">Range</option><option value="exact">Exact</option></select>
+          </div>
+          <div class="field"><label>Warranty</label><input id="pf_warranty" placeholder="e.g. 7 days / 1 month / No warranty" value="No warranty"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Price min</label><input type="number" id="pf_min" placeholder="145000"></div>
+          <div class="field"><label>Price max</label><input type="number" id="pf_max" placeholder="155000"></div>
+        </div>
+        <div class="field"><label>Price exact</label><input type="number" id="pf_exact" placeholder="(only if price type = exact)"></div>
+        <div class="field"><label>Image URL</label><input id="pf_image" placeholder="https://…"></div>
+        <div class="form-row">
+          <div class="field"><label>Stock</label>
+            <select id="pf_stock"><option>Available</option><option>Reserved</option><option>Sold</option></select>
+          </div>
+          <div class="field"><label>Featured?</label>
+            <select id="pf_featured"><option value="false">No</option><option value="true">Yes</option></select>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button type="submit" class="btn btn-primary">Save product</button>
+          <button type="button" class="btn btn-ghost" id="cancelProductBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+    <div id="productsList"><div class="empty-state">Loading…</div></div>
+  </div>
+
+  <!-- Inquiries -->
+  <div id="tab-inquiries" class="tab-panel" style="display:none">
+    <h2 style="font-size:1.15rem;margin-bottom:14px">Inquiries (Leads)</h2>
+    <div id="inquiriesList"><div class="empty-state">Loading…</div></div>
+  </div>
+
+  <!-- Orders -->
+  <div id="tab-orders" class="tab-panel" style="display:none">
+    <h2 style="font-size:1.15rem;margin-bottom:14px">Confirmed Orders</h2>
+    <div id="ordersList"><div class="empty-state">Loading…</div></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script src="/js/supabase-client.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>
