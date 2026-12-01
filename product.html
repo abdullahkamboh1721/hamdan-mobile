@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone — Hamdan Mobiles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<section>
+  <div class="container">
+    <div id="productWrap">
+      <div class="empty-state">Loading phone details…</div>
+    </div>
+  </div>
+</section>
+
+<!-- Inquiry form (hidden until product loads) -->
+<section class="bg-soft" id="inquirySection" style="display:none">
+  <div class="container" style="max-width:760px">
+    <div class="section-head reveal" style="margin-bottom:20px">
+      <div>
+        <div class="eyebrow">Buy this phone</div>
+        <h2>Send an inquiry</h2>
+        <p>Fill this form and our team will contact you from the shop. No online payment — we confirm everything on the call first.</p>
+      </div>
+    </div>
+    <form class="form-card" id="inquiryForm" novalidate>
+      <input type="hidden" id="productId" name="product_id">
+      <input type="hidden" id="productName" name="product_name">
+      <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+      <div class="form-row">
+        <div class="field">
+          <label for="name">Your name *</label>
+          <input type="text" id="name" name="customer_name" required placeholder="e.g. Ali Raza">
+        </div>
+        <div class="field">
+          <label for="whatsapp">WhatsApp number *</label>
+          <input type="tel" id="whatsapp" name="whatsapp" required placeholder="03XX XXXXXXX">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="city">City *</label>
+          <input type="text" id="city" name="city" required placeholder="e.g. Rawalpindi">
+          <span class="hint">COD only in Rawalpindi. Other cities: advance payment.</span>
+        </div>
+        <div class="field">
+          <label for="pta_pref">PTA preference</label>
+          <select id="pta_pref" name="pta_preference">
+            <option value="">Same as listed</option>
+            <option>PTA Approved</option>
+            <option>Non-PTA</option>
+            <option>JV</option>
+            <option>Factory Unlock</option>
+            <option>CPID</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="budget">Budget range (optional)</label>
+        <input type="text" id="budget" name="budget_range" placeholder="e.g. Rs 1,40,000 – 1,55,000">
+      </div>
+      <div class="field">
+        <label for="message">Message (optional)</label>
+        <textarea id="message" name="message" placeholder="Anything else we should know? Storage preference, color, battery health questions…"></textarea>
+      </div>
+      <button type="submit" class="btn btn-gold" id="submitBtn" style="width:100%;justify-content:center">
+        Send inquiry →
+      </button>
+      <div class="form-success" id="formSuccess" style="display:none"></div>
+      <div class="form-error" id="formError" style="display:none"></div>
+    </form>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script src="/js/supabase-client.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/animations.js"></script>
+<script src="/js/product.js"></script>
+<script src="/js/inquiry.js"></script>
+</body>
+</html>

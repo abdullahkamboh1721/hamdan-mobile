@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Phones — Hamdan Mobiles</title>
+<meta name="description" content="Browse all phones at Hamdan Mobiles, Singapore Plaza, Rawalpindi. iPhone, Samsung, Google Pixel — PTA approved, Non-PTA, JV, Factory Unlock, CPID.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<section style="padding-top:40px">
+  <div class="container">
+    <div class="eyebrow reveal">Full catalogue</div>
+    <h1 class="reveal" style="font-size:clamp(1.8rem,3.6vw,2.6rem);margin-bottom:8px">All phones in the shop</h1>
+    <p class="lead reveal" style="margin-bottom:32px">Filter by brand, PTA status, storage, or price. Stock changes every week — if you don't see what you want, ask us on WhatsApp.</p>
+
+    <div class="shop-layout">
+      <!-- Filters -->
+      <aside class="filters reveal">
+        <h3>Brand</h3>
+        <div class="filter-group" id="brandFilter">
+          <label><input type="checkbox" value="Apple"> Apple</label>
+          <label><input type="checkbox" value="Samsung"> Samsung</label>
+          <label><input type="checkbox" value="Google"> Google</label>
+        </div>
+        <h3>PTA Status</h3>
+        <div class="filter-group" id="ptaFilter">
+          <label><input type="checkbox" value="PTA Approved"> PTA Approved</label>
+          <label><input type="checkbox" value="Non-PTA"> Non-PTA</label>
+          <label><input type="checkbox" value="JV"> JV</label>
+          <label><input type="checkbox" value="Factory Unlock"> Factory Unlock</label>
+          <label><input type="checkbox" value="CPID"> CPID</label>
+        </div>
+        <h3>Condition</h3>
+        <div class="filter-group" id="condFilter">
+          <label><input type="checkbox" value="New"> New</label>
+          <label><input type="checkbox" value="Open Box"> Open Box</label>
+          <label><input type="checkbox" value="Used - Mint"> Used - Mint</label>
+          <label><input type="checkbox" value="Used - Good"> Used - Good</label>
+        </div>
+        <h3>Storage</h3>
+        <div class="filter-group">
+          <select id="storageFilter">
+            <option value="">Any storage</option>
+            <option>64GB</option><option>128GB</option><option>256GB</option>
+            <option>512GB</option><option>1TB</option>
+          </select>
+        </div>
+        <h3>Max price</h3>
+        <div class="filter-group">
+          <input type="range" id="priceFilter" min="30000" max="600000" step="10000" value="600000">
+          <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-top:6px">
+            <span>Rs 30k</span><span id="priceLabel">Rs 600k</span>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center" id="clearFilters">Clear filters</button>
+      </aside>
+
+      <!-- Products -->
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+          <span style="font-size:.86rem;color:var(--muted)" id="resultCount">Loading…</span>
+          <select id="sortSelect" style="padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:.86rem;background:var(--paper)">
+            <option value="featured">Featured first</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="newest">Newest first</option>
+          </select>
+        </div>
+        <div class="product-grid" id="shopGrid">
+          <div class="empty-state">Loading phones…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script src="/js/supabase-client.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/animations.js"></script>
+<script src="/js/shop.js"></script>
+</body>
+</html>
