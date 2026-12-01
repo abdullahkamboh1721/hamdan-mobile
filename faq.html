@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ — Hamdan Mobiles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  /* Accordion CSS for FAQ */
+  details { background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; cursor: pointer; }
+  details[open] { background: var(--paper); border-color: var(--gold-soft); box-shadow: var(--shadow-sm); }
+  summary { font-weight: 600; font-family: var(--font-head); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 1.4rem; color: var(--gold); font-family: var(--font); }
+  details[open] summary::after { content: '−'; }
+  details p { margin-top: 12px; color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<section style="padding: 60px 0;">
+  <div class="container" style="max-width: 760px;">
+    <div class="eyebrow reveal">Help & Info</div>
+    <h1 class="reveal">Frequently Asked Questions</h1>
+    
+    <div class="reveal" style="margin-top: 40px;">
+      
+      <details>
+        <summary>What is the difference between PTA Approved and Non-PTA?</summary>
+        <p><strong>PTA Approved</strong> phones are officially registered with the government and work on all Pakistani SIMs permanently. <strong>Non-PTA</strong> phones are usually imported and require a patch/SIM to work; they are cheaper but might have restrictions if updated.</p>
+      </details>
+
+      <details>
+        <summary>Do you offer Cash on Delivery (COD)?</summary>
+        <p>Yes, COD is available <strong>only within Rawalpindi</strong>. If you are outside Rawalpindi, advance payment is required and we will dispatch the phone via a trusted courier service.</p>
+      </details>
+
+      <details>
+        <summary>Can I come to the shop and check the phone?</summary>
+        <p>Absolutely. We highly recommend it. You can visit us at Singapore Plaza, Saddar, Rawalpindi during shop hours. We will open the box and let you test the phone before you pay.</p>
+      </details>
+
+      <details>
+        <summary>Do you accept old phones as Exchange?</summary>
+        <p>Currently, we do not accept exchanges for online or delivery orders. For in-person visits, it depends entirely on the model and condition, but it is not guaranteed.</p>
+      </details>
+
+      <details>
+        <summary>What does JV or CPID mean?</summary>
+        <p><strong>JV (Joint Venture)</strong> units are usually assembled locally or in a specific region; they are fully functional and usually the best value for money. <strong>CPID</strong> refers to devices with a clean profile that are ready for PTA registration. We clearly label every phone so you know exactly what you are buying.</p>
+      </details>
+
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script src="/js/supabase-client.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/animations.js"></script>
+</body>
+</html>
