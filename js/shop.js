@@ -81,7 +81,7 @@
   document.getElementById('clearFilters').addEventListener('click', () => {
     document.querySelectorAll('.filters input[type=checkbox]').forEach(i => i.checked = false);
     document.getElementById('storageFilter').value = '';
-    priceEl.value = 600000; priceLabel.textContent = 'Rs 600k';
+    priceEl.value = 5000000; priceLabel.textContent = 'Rs 5M';
     applyFilters();
   });
 
