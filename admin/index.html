@@ -4,124 +4,156 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Admin — Hamdan Mobiles</title>
+<title>Admin Hamdan Mobiles</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
+<!-- Cropper.js CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+<style>
+  .crop-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center; flex-direction:column; }
+  .crop-container { max-width:90%; max-height:80vh; background:#fff; padding:10px; border-radius:8px; }
+  .crop-container img { max-width:100%; max-height:70vh; }
+  .crop-actions { margin-top:15px; display:flex; gap:10px; }
+</style>
 </head>
 <body>
 
-<!-- LOGIN -->
+<!-- LOGIN VIEW -->
 <div id="loginView" class="admin-login">
   <div class="eyebrow">Admin access</div>
   <h2 style="margin-bottom:6px">Hamdan Mobiles</h2>
-  <p style="color:var(--muted);font-size:.9rem;margin-bottom:22px">Sign in to manage phones, inquiries, and orders.</p>
   <form id="loginForm">
-    <div class="field">
-      <label>Email</label>
-      <input type="email" id="loginEmail" required autocomplete="email">
-    </div>
-    <div class="field">
-      <label>Password</label>
-      <input type="password" id="loginPassword" required autocomplete="current-password">
-    </div>
-    <button class="btn btn-primary" style="width:100%;justify-content:center" type="submit">Sign in</button>
-    <div class="form-error" id="loginError" style="display:none"></div>
+    <div class="field"><label>Email</label><input type="email" id="loginEmail" required></div>
+    <div class="field"><label>Password</label><input type="password" id="loginPassword" required></div>
+    <button class="btn btn-primary" style="width:100%" type="submit">Sign in</button>
+    <div class="form-error" id="loginError" style="display:none; margin-top:10px;"></div>
   </form>
 </div>
 
-<!-- DASHBOARD -->
+<!-- DASHBOARD VIEW -->
 <div id="dashboardView" class="admin-wrap" style="display:none">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
-    <div>
-      <div class="eyebrow">Admin panel</div>
-      <h1 style="font-size:1.6rem">Hamdan Mobiles</h1>
-    </div>
-    <div style="display:flex;gap:10px;align-items:center">
-      <span id="adminEmail" style="font-size:.82rem;color:var(--muted)"></span>
-      <button class="btn btn-ghost btn-sm" id="logoutBtn">Logout</button>
-    </div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:24px;">
+    <h1 style="font-size:1.6rem">Dashboard</h1>
+    <button class="btn btn-ghost btn-sm" id="logoutBtn">Logout</button>
   </div>
 
   <div class="admin-tabs">
     <button data-tab="products" class="active">Products</button>
-    <button data-tab="inquiries">Inquiries <span id="newBadge"></span></button>
-    <button data-tab="orders">Orders</button>
+    <button data-tab="inquiries">Inquiries</button>
+    <button data-tab="settings">Site Settings</button>
   </div>
 
-  <!-- Products -->
+  <!-- Products Tab -->
   <div id="tab-products" class="tab-panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:14px">
       <h2 style="font-size:1.15rem">Products</h2>
       <button class="btn btn-gold btn-sm" id="addProductBtn">+ Add product</button>
     </div>
+    
+    <!-- Product Form -->
     <div id="productFormWrap" style="display:none;margin-bottom:22px">
       <form class="form-card" id="productForm">
         <input type="hidden" id="pf_id">
         <div class="form-row">
           <div class="field"><label>Name *</label><input id="pf_name" required placeholder="iPhone 15 Pro Max"></div>
-          <div class="field"><label>Brand *</label>
-            <select id="pf_brand" required><option>Apple</option><option>Samsung</option><option>Google</option><option>Other</option></select>
-          </div>
+          <div class="field"><label>Brand *</label><select id="pf_brand" required><option>Apple</option><option>Samsung</option><option>Google</option><option>Other</option></select></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>Storage</label>
-            <select id="pf_storage"><option value="">—</option><option>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option></select>
-          </div>
-          <div class="field"><label>PTA Status</label>
-            <select id="pf_pta"><option>PTA Approved</option><option>Non-PTA</option><option>JV</option><option>Factory Unlock</option><option>CPID</option></select>
-          </div>
+          <div class="field"><label>Storage</label><select id="pf_storage"><option value="">—</option><option>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option></select></div>
+          <div class="field"><label>PTA Status</label><select id="pf_pta"><option>PTA Approved</option><option>Non-PTA</option><option>JV</option><option>Factory Unlock</option><option>CPID</option></select></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>Condition</label>
-            <select id="pf_condition"><option>New</option><option>Open Box</option><option>Used - Mint</option><option>Used - Good</option></select>
-          </div>
+          <div class="field"><label>Condition</label><select id="pf_condition"><option>New</option><option>Open Box</option><option>Used - Mint</option><option>Used - Good</option></select></div>
           <div class="field"><label>Battery Health</label><input id="pf_battery" placeholder="e.g. 92%"></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>Price type</label>
-            <select id="pf_pricetype"><option value="range">Range</option><option value="exact">Exact</option></select>
-          </div>
-          <div class="field"><label>Warranty</label><input id="pf_warranty" placeholder="e.g. 7 days / 1 month / No warranty" value="No warranty"></div>
+          <div class="field"><label>Price type</label><select id="pf_pricetype"><option value="range">Range</option><option value="exact">Exact</option></select></div>
+          <div class="field"><label>Warranty</label><input id="pf_warranty" value="No warranty"></div>
         </div>
         <div class="form-row">
           <div class="field"><label>Price min</label><input type="number" id="pf_min" placeholder="145000"></div>
           <div class="field"><label>Price max</label><input type="number" id="pf_max" placeholder="155000"></div>
         </div>
         <div class="field"><label>Price exact</label><input type="number" id="pf_exact" placeholder="(only if price type = exact)"></div>
-        <div class="field"><label>Image URL</label><input id="pf_image" placeholder="https://…"></div>
-        <div class="form-row">
-          <div class="field"><label>Stock</label>
-            <select id="pf_stock"><option>Available</option><option>Reserved</option><option>Sold</option></select>
-          </div>
-          <div class="field"><label>Featured?</label>
-            <select id="pf_featured"><option value="false">No</option><option value="true">Yes</option></select>
-          </div>
+        
+        <!-- IMAGE UPLOAD SECTION -->
+        <div class="field" style="background:var(--paper-2); padding:12px; border-radius:10px;">
+          <label style="font-weight:600; margin-bottom:8px; display:block">Product Images</label>
+          <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">You can upload multiple images. First image will be the cover.</p>
+          <input type="file" id="pf_imageFile" accept="image/*" multiple style="margin-bottom:10px;">
+          <input type="text" id="pf_image" placeholder="Or paste an image URL here">
         </div>
-        <div style="display:flex;gap:10px">
-          <button type="submit" class="btn btn-primary">Save product</button>
+
+        <div class="form-row">
+          <div class="field"><label>Stock</label><select id="pf_stock"><option>Available</option><option>Reserved</option><option>Sold</option></select></div>
+          <div class="field"><label>Featured?</label><select id="pf_featured"><option value="false">No</option><option value="true">Yes</option></select></div>
+        </div>
+        <div style="display:flex;gap:10px; margin-top:15px;">
+          <button type="submit" class="btn btn-primary" id="saveProductBtn">Save product</button>
           <button type="button" class="btn btn-ghost" id="cancelProductBtn">Cancel</button>
         </div>
       </form>
     </div>
-    <div id="productsList"><div class="empty-state">Loading…</div></div>
+    <div id="productsList">Loading...</div>
   </div>
 
-  <!-- Inquiries -->
+  <!-- Inquiries Tab -->
   <div id="tab-inquiries" class="tab-panel" style="display:none">
-    <h2 style="font-size:1.15rem;margin-bottom:14px">Inquiries (Leads)</h2>
-    <div id="inquiriesList"><div class="empty-state">Loading…</div></div>
+    <h2 style="font-size:1.15rem;margin-bottom:14px">Inquiries</h2>
+    <div id="inquiriesList">Loading...</div>
   </div>
 
-  <!-- Orders -->
-  <div id="tab-orders" class="tab-panel" style="display:none">
-    <h2 style="font-size:1.15rem;margin-bottom:14px">Confirmed Orders</h2>
-    <div id="ordersList"><div class="empty-state">Loading…</div></div>
+  <!-- Settings Tab -->
+  <div id="tab-settings" class="tab-panel" style="display:none">
+    <h2 style="font-size:1.15rem;margin-bottom:14px">Site Settings</h2>
+    <form class="form-card" id="settingsForm" style="max-width:600px;">
+      
+      <div class="field">
+        <label>Shop Logo</label>
+        <input type="file" id="set_logoFile" accept="image/*" style="margin-bottom:8px;">
+        <input type="text" id="set_logo_url" placeholder="Or paste logo URL">
+      </div>
+
+      <div class="field">
+        <label>Hero Image (Homepage ki main image)</label>
+        <input type="file" id="set_heroFile" accept="image/*" style="margin-bottom:8px;">
+        <input type="text" id="set_hero_image_url" placeholder="Or paste image URL">
+      </div>
+
+      <div class="form-row">
+        <div class="field"><label>Shop Name</label><input id="set_shop_name"></div>
+        <div class="field"><label>Phone</label><input id="set_phone"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>WhatsApp</label><input id="set_whatsapp"></div>
+        <div class="field"><label>Email</label><input id="set_email"></div>
+      </div>
+      <div class="field"><label>Address</label><input id="set_address"></div>
+      <div class="field"><label>Hours</label><input id="set_hours"></div>
+      
+      <div class="field"><label>Hero Title</label><input id="set_hero_title"></div>
+      <div class="field"><label>Hero Subtitle</label><textarea id="set_hero_subtitle" rows="3"></textarea></div>
+
+      <button type="submit" class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+    </form>
+  </div>
+</div>
+
+<!-- CROP MODAL (For Images) -->
+<div id="cropModal" class="crop-modal">
+  <div class="crop-container">
+    <img id="imageToCrop" src="">
+  </div>
+  <div class="crop-actions">
+    <button class="btn btn-primary" id="cropSaveBtn">Crop & Upload</button>
+    <button class="btn btn-ghost" id="cropCancelBtn">Cancel</button>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Cropper.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 <script src="/config.js"></script>
 <script src="/js/supabase-client.js"></script>
 <script src="/js/admin.js"></script>
