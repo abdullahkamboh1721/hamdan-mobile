@@ -10,7 +10,6 @@ exports.handler = async (event) => {
   try {
     body = JSON.parse(event.body || '{}');
   } catch (err) {
-    console.error("JSON Parse Error:", err);
     return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Invalid JSON' }) };
   }
 
@@ -19,7 +18,6 @@ exports.handler = async (event) => {
   const city = (body.city || '').trim();
 
   if (!name || !whatsapp || !city) {
-    console.log("Validation Failed: Missing fields");
     return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Missing required fields' }) };
   }
 
@@ -27,19 +25,20 @@ exports.handler = async (event) => {
 
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const BREVO_KEY = process.env.BREVO_API_KEY;
+  
+  // RESEND KEY from Netlify Environment Variables
+  const RESEND_KEY = process.env.RESEND_API_KEY; 
   const TO_EMAIL = process.env.NOTIFY_EMAIL;
 
   console.log("Env Check:", { 
     hasSupabaseUrl: !!SUPABASE_URL, 
     hasServiceKey: !!SERVICE_KEY, 
-    hasBrevoKey: !!BREVO_KEY, 
+    hasResendKey: !!RESEND_KEY, 
     hasNotifyEmail: !!TO_EMAIL 
   });
 
   if (!SUPABASE_URL || !SERVICE_KEY) {
-    console.error("Missing Supabase Keys");
-    return { statusCode: 500, headers, body: JSON.stringify({ ok: false, error: 'Keys missing in Netlify Env Variables' }) };
+    return { statusCode: 500, headers, body: JSON.stringify({ ok: false, error: 'Supabase keys missing in Netlify Env Variables' }) };
   }
 
   const record = {
@@ -55,6 +54,7 @@ exports.handler = async (event) => {
     status: 'New'
   };
 
+  // 1. Save to Supabase
   console.log("Attempting Supabase Insert...");
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/inquiries`, {
@@ -79,32 +79,32 @@ exports.handler = async (event) => {
     return { statusCode: 500, headers, body: JSON.stringify({ ok: false, error: 'Fetch Error: ' + err.message }) };
   }
 
-  if (BREVO_KEY && TO_EMAIL) {
-    console.log("Attempting Brevo Email...");
+  // 2. Send Email via Resend
+  if (RESEND_KEY && TO_EMAIL) {
+    console.log("Attempting Resend Email...");
     try {
-      const emailRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+      const emailRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
-          'accept': 'application/json',
-          'api-key': BREVO_KEY,
-          'content-type': 'application/json'
+          'Authorization': `Bearer ${RESEND_KEY}`,
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          sender: { name: 'Hamdan Mobiles', email: 'Abdullah.kamboh.1721@gmail.com' },
-          to: [{ email: TO_EMAIL }],
+          from: 'Hamdan Mobiles <onboarding@resend.dev>',
+          to: [TO_EMAIL],
           subject: `New Lead: ${record.product_name || 'General'}`,
-          htmlContent: `<p>Name: ${name}</p><p>WhatsApp: ${whatsapp}</p><p>City: ${city}</p>`
+          html: `<p><strong>Name:</strong> ${name}</p><p><strong>WhatsApp:</strong> ${whatsapp}</p><p><strong>City:</strong> ${city}</p>`
         })
       });
 
       if (!emailRes.ok) {
         const emailErr = await emailRes.text();
-        console.error("Brevo Email Error:", emailErr);
+        console.error("Resend Email Error:", emailErr);
       } else {
-        console.log("Brevo Email Sent Successfully!");
+        console.log("Resend Email Sent Successfully!");
       }
     } catch (err) {
-      console.error("Brevo Fetch Error:", err);
+      console.error("Resend Fetch Error:", err);
     }
   }
 
