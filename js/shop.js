@@ -1,87 +1,105 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>All Phones — Hamdan Mobiles</title>
-<meta name="description" content="Browse all phones at Hamdan Mobiles, Singapore Plaza, Rawalpindi.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
+(function(){
+  const grid = document.getElementById('shopGrid');
+  const countEl = document.getElementById('resultCount');
+  const priceEl = document.getElementById('priceFilter');
+  const priceLabel = document.getElementById('priceLabel');
+  const sortEl = document.getElementById('sortSelect');
+  const searchInput = document.getElementById('searchInput');
+  if(!grid) return;
 
-<div id="site-header"></div>
+  let allProducts = [];
+  const fmt = n => 'Rs ' + Number(n).toLocaleString('en-PK');
 
-<section style="padding-top:40px">
-  <div class="container">
-    <div class="eyebrow reveal">Full catalogue</div>
-    <h1 class="reveal" style="font-size:clamp(1.8rem,3.6vw,2.6rem);margin-bottom:8px">All phones in the shop</h1>
-    
-    <!-- Search Bar -->
-    <div class="search-bar reveal">
-      <input type="text" id="searchInput" placeholder="Search by name, e.g. iPhone 15 Pro...">
-      <button class="btn btn-primary" id="searchBtn">Search</button>
-    </div>
+  // Mobile filter toggle (Show/Hide)
+  document.getElementById('mobileFilterBtn')?.addEventListener('click', () => {
+    document.getElementById('filterSidebar').classList.toggle('show-mobile');
+  });
 
-    <!-- Mobile Filter Button (sirf mobile par show hoga) -->
-    <button class="btn btn-ghost mobile-filter-btn" id="mobileFilterBtn">Show Filters</button>
-
-    <div class="shop-layout">
-      <!-- Sidebar Filters -->
-      <aside class="filters reveal" id="filterSidebar">
-        <h3>Brand</h3>
-        <div class="filter-group" id="brandFilter">
-          <label><input type="checkbox" value="Apple"> Apple</label>
-          <label><input type="checkbox" value="Samsung"> Samsung</label>
-          <label><input type="checkbox" value="Google"> Google</label>
-        </div>
-        <h3>PTA Status</h3>
-        <div class="filter-group" id="ptaFilter">
-          <label><input type="checkbox" value="PTA Approved"> PTA Approved</label>
-          <label><input type="checkbox" value="Non-PTA"> Non-PTA</label>
-          <label><input type="checkbox" value="JV"> JV</label>
-          <label><input type="checkbox" value="Factory Unlock"> Factory Unlock</label>
-          <label><input type="checkbox" value="CPID"> CPID</label>
-        </div>
-        <h3>Max price</h3>
-        <div class="filter-group">
-          <!-- Limit 20 Lakh (2000000) set hai -->
-          <input type="range" id="priceFilter" min="30000" max="2000000" step="10000" value="2000000">
-          <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-top:6px">
-            <span>Rs 30k</span><span id="priceLabel">Rs 20 Lakh</span>
-          </div>
-        </div>
-        <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center" id="clearFilters">Clear all filters</button>
-      </aside>
-
-      <!-- Product Grid -->
-      <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
-          <span style="font-size:.86rem;color:var(--muted)" id="resultCount">Loading…</span>
-          <select id="sortSelect" style="padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:.86rem;background:var(--paper)">
-            <option value="featured">Featured first</option>
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
-          </select>
-        </div>
-        <div class="product-grid" id="shopGrid">
-          <div class="empty-state">Loading phones…</div>
+  function card(p){
+    return `
+    <a class="product-card" href="/product.html?id=${p.id}">
+      <div class="pc-media">
+        <img src="${p.image_url || ''}" alt="${p.name}" loading="lazy">
+        ${p.stock_status !== 'Available' ? `<span class="pc-badge ${p.stock_status.toLowerCase()}">${p.stock_status}</span>` : ''}
+      </div>
+      <div class="pc-body">
+        <div class="pc-brand">${p.brand}</div>
+        <div class="pc-name">${p.name}</div>
+        <div class="pc-meta"><span class="chip">${p.pta_status}</span></div>
+        <div class="pc-price">
+          <b>${p.price_type==='exact' ? fmt(p.price_exact) : fmt(p.price_min)+' – '+fmt(p.price_max)}</b>
         </div>
       </div>
-    </div>
-  </div>
-</section>
+    </a>`;
+  }
 
-<div id="site-footer"></div>
+  function getChecked(id){ 
+    return Array.from(document.querySelectorAll(`#${id} input:checked`)).map(i => i.value); 
+  }
 
-<!-- Scripts (Ye saare zaroori hain) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/config.js"></script>
-<script src="/js/supabase-client.js"></script>
-<script src="/js/layout.js"></script>
-<script src="/js/animations.js"></script>
-<script src="/js/shop.js"></script>
-</body>
-</html>
+  function applyFilters(){
+    const brands = getChecked('brandFilter');
+    const ptas = getChecked('ptaFilter');
+    const maxPrice = Number(priceEl.value);
+    const sort = sortEl.value;
+    const query = searchInput.value.toLowerCase().trim();
+
+    let list = allProducts.filter(p => {
+      // Brand Filter
+      if(brands.length && !brands.includes(p.brand)) return false;
+      
+      // PTA Filter
+      if(ptas.length && !ptas.includes(p.pta_status)) return false;
+      
+      // Price Filter
+      const top = p.price_max || p.price_exact || 0;
+      if(top && top > maxPrice) return false;
+      
+      // Search Filter
+      if(query && !p.name.toLowerCase().includes(query) && !p.brand.toLowerCase().includes(query)) return false;
+      
+      return true;
+    });
+
+    // Sorting
+    if(sort === 'price-asc') list.sort((a,b) => (a.price_min||a.price_exact||0) - (b.price_min||b.price_exact||0));
+    if(sort === 'price-desc') list.sort((a,b) => (b.price_max||b.price_exact||0) - (a.price_max||a.price_exact||0));
+    if(sort === 'featured') list.sort((a,b) => (b.featured?1:0) - (a.featured?1:0));
+
+    countEl.textContent = `${list.length} phone${list.length === 1 ? '' : 's'} found`;
+    grid.innerHTML = list.length ? list.map(card).join('') : `<div class="empty-state" style="grid-column:1/-1">No phones match your search.</div>`;
+  }
+
+  // Event Listeners
+  priceEl.addEventListener('input', () => {
+    const val = Number(priceEl.value);
+    priceLabel.textContent = val >= 1000000 ? 'Rs ' + (val/100000).toFixed(1) + ' Lakh' : 'Rs ' + (val/1000).toFixed(0) + 'k';
+    applyFilters();
+  });
+  
+  sortEl.addEventListener('change', applyFilters);
+  searchInput.addEventListener('input', applyFilters);
+  document.getElementById('searchBtn')?.addEventListener('click', applyFilters);
+  
+  ['brandFilter','ptaFilter'].forEach(id => {
+    document.getElementById(id).addEventListener('change', applyFilters);
+  });
+  
+  document.getElementById('clearFilters').addEventListener('click', () => {
+    document.querySelectorAll('.filters input[type=checkbox]').forEach(i => i.checked = false);
+    priceEl.value = 2000000; 
+    priceLabel.textContent = 'Rs 20 Lakh';
+    searchInput.value = '';
+    applyFilters();
+  });
+
+  // Fetch Data from Supabase
+  supabase.from('products').select('*').then(({ data, error }) => {
+    if(error || !data) { 
+      grid.innerHTML = `<div class="empty-state">Error loading products.</div>`; 
+      return; 
+    }
+    allProducts = data; 
+    applyFilters();
+  });
+})();
