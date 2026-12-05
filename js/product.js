@@ -9,22 +9,40 @@
 
   function priceHTML(p){
     if(p.price_type === 'exact' && p.price_exact) return fmt(p.price_exact) + '<small>Final price confirmed on call</small>';
-    if(p.price_min && p.price_max) return `${fmt(p.price_min)} – ${fmt(p.price_max)}<small>Price depends on condition — confirmed on call</small>`;
-    return 'Ask for price<small>Contact us for current price</small>';
+    if(p.price_min && p.price_max) return `${fmt(p.price_min)} – ${fmt(p.price_max)}<small>Price depends on condition</small>`;
+    return 'Ask for price';
   }
 
-  supabase.from('products').select('*').eq('id', id).single().then(({ data: p, error }) => {
+  async function loadProduct() {
+    const { data: p, error } = await supabase.from('products').select('*').eq('id', id).single();
     if(error || !p){
       wrap.innerHTML = `<div class="empty-state">Phone not found. <a href="/shop.html">Back to shop</a>.</div>`;
       return;
     }
     document.title = `${p.name} — Hamdan Mobiles`;
+    
+    // Fetch extra images
+    let allImages = [p.image_url].filter(Boolean);
+    const { data: extraImgs } = await supabase.from('product_images').select('image_url').eq('product_id', id);
+    if(extraImgs && extraImgs.length > 0) {
+      extraImgs.forEach(img => { if(!allImages.includes(img.image_url)) allImages.push(img.image_url); });
+    }
+
     const badge = p.stock_status !== 'Available' ? `<span class="pc-badge ${p.stock_status.toLowerCase()}" style="position:static;display:inline-block;margin-bottom:12px">${p.stock_status}</span>` : '';
+
+    const thumbsHTML = allImages.length > 1 ? `
+      <div class="thumb-gallery">
+        ${allImages.map((img, i) => `<img src="${img}" class="${i===0?'active':''}" onclick="changeMainImg(this, '${img}')">`).join('')}
+      </div>
+    ` : '';
 
     wrap.innerHTML = `
       <div class="pd-layout">
-        <div class="pd-media reveal">
-          <img src="${p.image_url || ''}" alt="${p.name}">
+        <div class="reveal">
+          <div class="pd-media">
+            <img src="${allImages[0] || ''}" id="mainProductImg" alt="${p.name}">
+          </div>
+          ${thumbsHTML}
         </div>
         <div class="pd-info reveal">
           ${badge}
@@ -43,13 +61,11 @@
 
           <div class="pd-actions">
             <a href="#inquirySection" class="btn btn-gold" id="goInquiry">Inquire about this phone →</a>
-            <a href="https://wa.me/${(window.SHOP_CONFIG.whatsapp||'').replace(/\\D/g,'')}?text=${encodeURIComponent('Hi, I want to ask about ' + p.name)}" class="btn btn-ghost" target="_blank">Ask on WhatsApp</a>
+            <a href="https://wa.me/${(window.DYNAMIC_CFG?.whatsapp||'').replace(/\D/g,'')}?text=${encodeURIComponent('Hi, I want to ask about ' + p.name)}" class="btn btn-ghost" target="_blank">Ask on WhatsApp</a>
           </div>
 
           <div class="pd-note">
-            Prices and availability are confirmed by our team before any payment. COD only in Rawalpindi. Other cities require advance payment.
-            <br><br>
-            <strong>Note:</strong> The image shown is representative. Actual unit photos are shared on WhatsApp before dispatch.
+            Prices and availability are confirmed by our team before any payment. COD only in Rawalpindi.
           </div>
         </div>
       </div>`;
@@ -58,5 +74,13 @@
     document.getElementById('productName').value = p.name;
     document.getElementById('inquirySection').style.display = 'block';
     document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
-  });
+  }
+
+  window.changeMainImg = (el, src) => {
+    document.getElementById('mainProductImg').src = src;
+    document.querySelectorAll('.thumb-gallery img').forEach(img => img.classList.remove('active'));
+    el.classList.add('active');
+  };
+
+  loadProduct();
 })();
