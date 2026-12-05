@@ -194,24 +194,85 @@
     btn.textContent = 'Saved!'; setTimeout(() => { btn.textContent = 'Save Settings'; btn.disabled = false; }, 2000);
   });
 
-  // --- INQUIRIES ---
-  async function loadInquiries(){
-    const el = document.getElementById('inquiriesList');
-    const { data } = await supabase.from('inquiries').select('*').order('created_at', {ascending:false});
-    if(!data || data.length === 0){ el.innerHTML = '<div class="empty-state">No inquiries.</div>'; return; }
-    el.innerHTML = `<table class="admin-table"><thead><tr><th>Ref</th><th>Customer</th><th>WhatsApp</th><th>Status</th></tr></thead><tbody>${data.map(i => `
-      <tr>
-        <td><strong>${i.reference}</strong><br><small>${i.product_name||'General'}</small></td>
-        <td>${i.customer_name}<br><small>${i.city}</small></td>
-        <td><a href="https://wa.me/${(i.whatsapp||'').replace(/\D/g,'')}" target="_blank">${i.whatsapp}</a></td>
-        <td>
-          <select onchange="updateInquiryStatus(${i.id}, this.value)" style="padding:4px;">
-            ${['New','Contacted','Confirmed','Cancelled'].map(s => `<option ${s===i.status?'selected':''}>${s}</option>`).join('')}
-          </select>
-        </td>
-      </tr>`).join('')}</tbody></table>`;
-  }
+// --- INQUIRIES ---
+let allInquiries = []; // Store globally for search
 
+async function loadInquiries(){
+  const { data } = await supabase.from('inquiries').select('*').order('created_at', {ascending:false});
+  if(!data) return;
+  allInquiries = data;
+  renderInquiries(allInquiries);
+}
+
+function renderInquiries(list) {
+  const el = document.getElementById('inquiriesList');
+  if(list.length === 0){ el.innerHTML = '<div class="empty-state">No inquiries found.</div>'; return; }
+  
+  el.innerHTML = `<table class="admin-table"><thead><tr><th>Ref & Date</th><th>Customer</th><th>Details</th><th>Status</th><th>Action</th></tr></thead><tbody>${list.map(i => `
+    <tr>
+      <td>
+        <strong>${i.reference}</strong><br>
+        <small>${new Date(i.created_at).toLocaleDateString()}</small>
+      </td>
+      <td>
+        ${i.customer_name}<br>
+        <small><a href="https://wa.me/${(i.whatsapp||'').replace(/\D/g,'')}" target="_blank">${i.whatsapp}</a></small><br>
+        <small>${i.city}</small>
+      </td>
+      <td style="max-width:300px; font-size:0.85rem;">
+        <strong>Phone:</strong> ${i.product_name||'General'}<br>
+        <strong>PTA:</strong> ${i.pta_preference || 'Same as listed'}<br>
+        <strong>Budget:</strong> ${i.budget_range || '—'}<br>
+        <span style="color:var(--muted); font-style:italic;">"${i.message || 'No message'}"</span>
+      </td>
+      <td>
+        <select onchange="updateInquiryStatus(${i.id}, this.value)" style="padding:4px;">
+          ${['New','Contacted','Confirmed','Cancelled'].map(s => `<option ${s===i.status?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <button class="btn btn-primary btn-sm" onclick="downloadAdminPDF('${encodeURIComponent(JSON.stringify(i))}')">Receipt</button>
+      </td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+document.getElementById('adminSearch').addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase();
+  const filtered = allInquiries.filter(i => 
+    (i.reference||'').toLowerCase().includes(q) || 
+    (i.customer_name||'').toLowerCase().includes(q) || 
+    (i.whatsapp||'').includes(q)
+  );
+  renderInquiries(filtered);
+});
+
+window.updateInquiryStatus = async (id, status) => {
+  await supabase.from('inquiries').update({ status }).eq('id', id);
+  loadInquiries();
+};
+
+// Admin PDF Receipt Generator
+window.downloadAdminPDF = (encodedJSON) => {
+  const i = JSON.parse(decodeURIComponent(encodedJSON));
+  const html = `
+    <div style="padding: 30px; font-family: sans-serif;">
+      <h2 style="color:#0B0B0F; margin-bottom:5px;">Hamdan Mobiles</h2>
+      <p style="font-size:12px; color:#666; margin-top:0;">Inquiry Receipt</p>
+      <hr style="border:1px solid #ddd; margin:15px 0;">
+      <p><strong>Ref:</strong> ${i.reference}</p>
+      <p><strong>Customer:</strong> ${i.customer_name} (${i.whatsapp})</p>
+      <p><strong>City:</strong> ${i.city}</p>
+      <p><strong>Product:</strong> ${i.product_name || 'General Inquiry'}</p>
+      <p><strong>PTA Pref:</strong> ${i.pta_preference || 'N/A'}</p>
+      <p><strong>Budget:</strong> ${i.budget_range || 'N/A'}</p>
+      <p><strong>Message:</strong> ${i.message || 'None'}</p>
+      <hr style="border:1px solid #ddd; margin:15px 0;">
+      <p style="font-size:12px;">Date: ${new Date(i.created_at).toLocaleString()}</p>
+    </div>
+  `;
+  const opt = { margin: 0, filename: `Receipt_${i.reference}.pdf`, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a5', orientation: 'portrait' } };
+  html2pdf().set(opt).from(html).save();
+};
   window.updateInquiryStatus = async (id, status) => {
     await supabase.from('inquiries').update({ status }).eq('id', id);
   };
