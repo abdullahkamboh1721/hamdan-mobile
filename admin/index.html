@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Admin Hamdan Mobiles</title>
+<title>Admin — Hamdan Mobiles</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
@@ -38,20 +38,21 @@
     <button class="btn btn-ghost btn-sm" id="logoutBtn">Logout</button>
   </div>
 
+  <!-- TABS -->
   <div class="admin-tabs">
     <button data-tab="products" class="active">Products</button>
     <button data-tab="inquiries">Inquiries</button>
+    <button data-tab="sell">Sell Requests</button>
     <button data-tab="settings">Site Settings</button>
   </div>
 
-  <!-- Products Tab -->
+  <!-- PRODUCTS TAB -->
   <div id="tab-products" class="tab-panel">
     <div style="display:flex;justify-content:space-between;margin-bottom:14px">
       <h2 style="font-size:1.15rem">Products</h2>
       <button class="btn btn-gold btn-sm" id="addProductBtn">+ Add product</button>
     </div>
     
-    <!-- Product Form -->
     <div id="productFormWrap" style="display:none;margin-bottom:22px">
       <form class="form-card" id="productForm">
         <input type="hidden" id="pf_id">
@@ -99,20 +100,22 @@
     <div id="productsList">Loading...</div>
   </div>
 
-  <!-- Inquiries Tab -->
+  <!-- INQUIRIES TAB -->
   <div id="tab-inquiries" class="tab-panel" style="display:none">
-    <h2 style="font-size:1.15rem;margin-bottom:14px">Inquiries</h2>
-    <div id="tab-inquiries" class="tab-panel" style="display:none">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-    <h2 style="font-size:1.15rem">Inquiries</h2>
-    <input type="text" id="adminSearch" placeholder="Search by Ref, Name, or Phone..." style="padding:9px 12px; border:1px solid var(--line); border-radius:10px; font-family:inherit; width:300px;">
-  </div>
-  <div id="inquiriesList">Loading...</div>
-</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h2 style="font-size:1.15rem">Inquiries</h2>
+      <input type="text" id="adminSearch" placeholder="Search by Ref, Name, or Phone..." style="padding:9px 12px; border:1px solid var(--line); border-radius:10px; font-family:inherit; width:300px;">
+    </div>
     <div id="inquiriesList">Loading...</div>
   </div>
 
-  <!-- Settings Tab -->
+  <!-- SELL REQUESTS TAB -->
+  <div id="tab-sell" class="tab-panel" style="display:none">
+    <h2 style="font-size:1.15rem;margin-bottom:14px">Sell Requests</h2>
+    <div id="sellList">Loading...</div>
+  </div>
+
+  <!-- SETTINGS TAB -->
   <div id="tab-settings" class="tab-panel" style="display:none">
     <h2 style="font-size:1.15rem;margin-bottom:14px">Site Settings</h2>
     <form class="form-card" id="settingsForm" style="max-width:600px;">
@@ -159,12 +162,12 @@
   </div>
 </div>
 
+<!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<!-- Cropper.js -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="/config.js"></script>
 <script src="/js/supabase-client.js"></script>
 <script src="/js/admin.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </body>
 </html>
