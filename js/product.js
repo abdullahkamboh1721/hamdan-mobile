@@ -88,6 +88,18 @@
     document.querySelectorAll('.thumb-gallery img').forEach(img => img.classList.remove('active'));
     el.classList.add('active');
   };
-
+window.shareProduct = (productName) => {
+  const url = window.location.href;
+  if (navigator.share) {
+    navigator.share({
+      title: productName + ' - Hamdan Mobiles',
+      text: 'Check out this ' + productName + ' at Hamdan Mobiles!',
+      url: url
+    }).catch(console.error);
+  } else {
+    navigator.clipboard.writeText(url);
+    alert('Product link copied to clipboard!');
+  }
+};
   loadProduct();
 })();
