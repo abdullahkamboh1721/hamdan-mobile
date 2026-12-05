@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phone — Hamdan Mobiles</title>
+<title>Phone  Hamdan Mobiles</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -71,14 +71,57 @@
         <label for="message">Message (optional)</label>
         <textarea id="message" name="message" placeholder="Anything else we should know? Storage preference, color, battery health questions…"></textarea>
       </div>
+      
       <button type="submit" class="btn btn-gold" id="submitBtn" style="width:100%;justify-content:center">
         Send inquiry →
       </button>
+      
       <div class="form-success" id="formSuccess" style="display:none"></div>
       <div class="form-error" id="formError" style="display:none"></div>
+
+      <!-- PDF Download Button (Shuru mein hidden) -->
+      <button type="button" id="downloadPdfBtn" class="btn btn-primary" style="display:none; width:100%; justify-content:center; margin-top:15px; background:#1F7A5A;">
+        📄 Download Appointment Slip (PDF)
+      </button>
+      
     </form>
   </div>
 </section>
+
+<!-- Hidden PDF Template (Yeh screen par nazar nahi aayega, sirf PDF banane ke liye hai) -->
+<div id="pdfTemplate" style="display:none; padding: 40px; font-family: 'Inter', sans-serif; color: #000; background: #fff; width: 100%; max-width: 800px; margin: 0 auto;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom: 2px solid #B8894A; padding-bottom: 15px; margin-bottom: 25px;">
+    <div>
+      <h1 style="margin:0; font-size: 28px; color: #0B0B0F;">Hamdan Mobiles</h1>
+      <p style="margin:5px 0 0; font-size: 14px; color: #666;">Singapore Plaza, Saddar, Rawalpindi</p>
+      <p style="margin:2px 0 0; font-size: 14px; color: #666;">WhatsApp: +92 314 5666666</p>
+    </div>
+    <div style="text-align:right;">
+      <h2 style="margin:0; font-size: 20px; color: #B8894A;">INQUIRY SLIP</h2>
+      <p style="margin:5px 0 0; font-size: 14px; font-weight:bold;">Ref: <span id="pdf_ref"></span></p>
+      <p style="margin:2px 0 0; font-size: 14px;">Date: <span id="pdf_date"></span></p>
+    </div>
+  </div>
+  
+  <h3 style="font-size: 16px; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 15px;">Customer Details</h3>
+  <table style="width:100%; font-size: 14px; line-height: 1.8;">
+    <tr><td style="width: 30%; color:#666;">Name:</td><td><strong id="pdf_name"></strong></td></tr>
+    <tr><td style="color:#666;">WhatsApp:</td><td><strong id="pdf_phone"></strong></td></tr>
+    <tr><td style="color:#666;">City:</td><td><strong id="pdf_city"></strong></td></tr>
+  </table>
+
+  <h3 style="font-size: 16px; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-top: 25px; margin-bottom: 15px;">Product Details</h3>
+  <table style="width:100%; font-size: 14px; line-height: 1.8;">
+    <tr><td style="width: 30%; color:#666;">Phone:</td><td><strong id="pdf_product"></strong></td></tr>
+    <tr><td style="color:#666;">PTA Preference:</td><td><span id="pdf_pta"></span></td></tr>
+    <tr><td style="color:#666;">Budget:</td><td><span id="pdf_budget"></span></td></tr>
+    <tr><td style="color:#666;">Message:</td><td><span id="pdf_message"></span></td></tr>
+  </table>
+
+  <div style="margin-top: 40px; padding: 15px; background: #F1ECE3; border-left: 4px solid #B8894A; font-size: 12px; color: #444;">
+    <strong>Note:</strong> This is a preliminary inquiry slip, not a payment receipt. Our team will contact you on WhatsApp to confirm the order and payment details. COD is available only in Rawalpindi.
+  </div>
+</div>
 
 <div id="site-footer"></div>
 
@@ -88,6 +131,8 @@
 <script src="/js/layout.js"></script>
 <script src="/js/animations.js"></script>
 <script src="/js/product.js"></script>
+<!-- HTML2PDF Library (PDF banane ke liye) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="/js/inquiry.js"></script>
 </body>
 </html>
