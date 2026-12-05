@@ -5,6 +5,7 @@
   
   let cropper = null;
   let currentUploadTarget = null; // 'product', 'logo', 'hero'
+  let uploadedImagesArray = []; // Naye products ki multiple images ke liye
 
   // --- CROPPER LOGIC ---
   const cropModal = document.getElementById('cropModal');
@@ -29,35 +30,60 @@
 
   document.getElementById('cropSaveBtn').addEventListener('click', () => {
     if(!cropper) return;
+    const btn = document.getElementById('cropSaveBtn');
+    btn.textContent = 'Uploading...'; btn.disabled = true;
+
     cropper.getCroppedCanvas().toBlob(async (blob) => {
       cropModal.style.display = 'none';
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.jpg`;
       
-      // Upload to Supabase Storage
       const { data, error } = await supabase.storage.from('shop-images').upload(fileName, blob, { contentType: 'image/jpeg' });
       
-      if(error) { alert("Upload failed: " + error.message); return; }
+      if(error) { alert("Upload failed: " + error.message); btn.textContent = 'Crop & Upload'; btn.disabled = false; return; }
       
       const { data: urlData } = supabase.storage.from('shop-images').getPublicUrl(fileName);
       const publicUrl = urlData.publicUrl;
 
-      if(currentUploadTarget === 'product') document.getElementById('pf_image').value = publicUrl;
+      if(currentUploadTarget === 'product') {
+        uploadedImagesArray.push(publicUrl);
+        renderImagePreviews();
+      }
       if(currentUploadTarget === 'logo') document.getElementById('set_logo_url').value = publicUrl;
       if(currentUploadTarget === 'hero') document.getElementById('set_hero_image_url').value = publicUrl;
       
+      btn.textContent = 'Crop & Upload'; btn.disabled = false;
     }, 'image/jpeg', 0.85);
   });
 
-  // File input listeners
+  // Multiple files select hone par queue mein daalein
   document.getElementById('pf_imageFile').addEventListener('change', (e) => {
-    if(e.target.files[0]) openCropper(e.target.files[0], 'product');
+    const files = Array.from(e.target.files);
+    if(files.length > 0) {
+      // Ek ek karke crop karne ke liye open karein
+      openCropper(files[0], 'product');
+      // Baqi files ko queue mein rakhne ke liye (simplified for now: just crop first)
+      // Advanced queue system is complex, so we ask user to crop one by one.
+      if(files.length > 1) alert("Multiple images selected. Please crop them one by one. (1st image loaded)");
+    }
   });
-  document.getElementById('set_logoFile').addEventListener('change', (e) => {
-    if(e.target.files[0]) openCropper(e.target.files[0], 'logo');
-  });
-  document.getElementById('set_heroFile').addEventListener('change', (e) => {
-    if(e.target.files[0]) openCropper(e.target.files[0], 'hero');
-  });
+
+  function renderImagePreviews() {
+    const el = document.getElementById('imagePreviewArea');
+    el.innerHTML = uploadedImagesArray.map((url, i) => `
+      <div style="position:relative; display:inline-block; margin:5px;">
+        <img src="${url}" style="width:60px; height:60px; object-fit:cover; border-radius:8px;">
+        <button type="button" onclick="removeImg(${i})" style="position:absolute; top:-5px; right:-5px; background:red; color:white; border-radius:50%; width:20px; height:20px; font-size:12px;">x</button>
+      </div>
+    `).join('');
+  }
+
+  window.removeImg = (index) => {
+    uploadedImagesArray.splice(index, 1);
+    renderImagePreviews();
+  };
+
+  document.getElementById('set_logoFile').addEventListener('change', (e) => { if(e.target.files[0]) openCropper(e.target.files[0], 'logo'); });
+  document.getElementById('set_heroFile').addEventListener('change', (e) => { if(e.target.files[0]) openCropper(e.target.files[0], 'hero'); });
 
   // --- AUTHENTICATION ---
   document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -104,21 +130,47 @@
   document.getElementById('addProductBtn').addEventListener('click', () => openProductForm(null));
   document.getElementById('cancelProductBtn').addEventListener('click', () => formWrap.style.display = 'none');
 
-  function openProductForm(p){
+  async function openProductForm(p){
     formWrap.style.display = 'block';
     const F = id => document.getElementById(id);
     F('pf_id').value = p?.id || ''; F('pf_name').value = p?.name || ''; F('pf_brand').value = p?.brand || 'Apple'; F('pf_storage').value = p?.storage || ''; F('pf_pta').value = p?.pta_status || 'PTA Approved'; F('pf_condition').value = p?.condition || 'New'; F('pf_battery').value = p?.battery_health || ''; F('pf_pricetype').value = p?.price_type || 'range'; F('pf_warranty').value = p?.warranty || 'No warranty'; F('pf_min').value = p?.price_min || ''; F('pf_max').value = p?.price_max || ''; F('pf_exact').value = p?.price_exact || ''; F('pf_image').value = p?.image_url || ''; F('pf_stock').value = p?.stock_status || 'Available'; F('pf_featured').value = p?.featured ? 'true' : 'false';
     formWrap.scrollIntoView({behavior:'smooth'});
+
+    uploadedImagesArray = [];
+    if(p?.id) {
+      const { data } = await supabase.from('product_images').select('*').eq('product_id', p.id);
+      if(data) {
+        uploadedImagesArray = data.map(img => img.image_url);
+        renderImagePreviews();
+      }
+    } else {
+      document.getElementById('imagePreviewArea').innerHTML = '';
+    }
   }
 
   document.getElementById('productForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const F = id => document.getElementById(id).value;
-    const payload = { name: F('pf_name'), brand: F('pf_brand'), storage: F('pf_storage')||null, pta_status: F('pf_pta'), condition: F('pf_condition'), battery_health: F('pf_battery')||null, price_type: F('pf_pricetype'), warranty: F('pf_warranty'), price_min: F('pf_min')?Number(F('pf_min')):null, price_max: F('pf_max')?Number(F('pf_max')):null, price_exact: F('pf_exact')?Number(F('pf_exact')):null, image_url: F('pf_image')||null, stock_status: F('pf_stock'), featured: F('pf_featured')==='true' };
+    const coverImage = uploadedImagesArray.length > 0 ? uploadedImagesArray[0] : (F('pf_image') || null);
+    
+    const payload = { name: F('pf_name'), brand: F('pf_brand'), storage: F('pf_storage')||null, pta_status: F('pf_pta'), condition: F('pf_condition'), battery_health: F('pf_battery')||null, price_type: F('pf_pricetype'), warranty: F('pf_warranty'), price_min: F('pf_min')?Number(F('pf_min')):null, price_max: F('pf_max')?Number(F('pf_max')):null, price_exact: F('pf_exact')?Number(F('pf_exact')):null, image_url: coverImage, stock_status: F('pf_stock'), featured: F('pf_featured')==='true' };
     
     const id = F('pf_id');
-    const res = id ? await supabase.from('products').update(payload).eq('id', id) : await supabase.from('products').insert(payload);
-    if(res.error){ alert('Error: ' + res.error.message); return; }
+    let productId = id;
+
+    if(id) {
+      await supabase.from('products').update(payload).eq('id', id);
+      await supabase.from('product_images').delete().eq('product_id', id); // Purani images clear karein
+    } else {
+      const { data } = await supabase.from('products').insert(payload).select().single();
+      if(data) productId = data.id;
+    }
+
+    if(productId && uploadedImagesArray.length > 0) {
+      const imgRecords = uploadedImagesArray.map(url => ({ product_id: productId, image_url: url }));
+      await supabase.from('product_images').insert(imgRecords);
+    }
+
     formWrap.style.display = 'none'; loadProducts();
   });
 
@@ -136,13 +188,9 @@
     e.preventDefault();
     const btn = document.getElementById('saveSettingsBtn');
     btn.textContent = 'Saving...'; btn.disabled = true;
-
     const keys = ['shop_name','phone','whatsapp','email','address','hours','hero_title','hero_subtitle','logo_url','hero_image_url'];
     const updates = keys.map(k => ({ key: k, value: document.getElementById('set_' + k).value }));
-
-    for(let item of updates) {
-      await supabase.from('settings').upsert({ key: item.key, value: item.value });
-    }
+    for(let item of updates) { await supabase.from('settings').upsert({ key: item.key, value: item.value }); }
     btn.textContent = 'Saved!'; setTimeout(() => { btn.textContent = 'Save Settings'; btn.disabled = false; }, 2000);
   });
 
