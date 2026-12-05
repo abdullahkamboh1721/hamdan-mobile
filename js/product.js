@@ -62,6 +62,13 @@
           <div class="pd-actions">
             <a href="#inquirySection" class="btn btn-gold" id="goInquiry">Inquire about this phone →</a>
             <a href="https://wa.me/${(window.DYNAMIC_CFG?.whatsapp||'').replace(/\D/g,'')}?text=${encodeURIComponent('Hi, I want to ask about ' + p.name)}" class="btn btn-ghost" target="_blank">Ask on WhatsApp</a>
+          <div class="pd-actions">
+  <a href="#inquirySection" class="btn btn-gold" id="goInquiry">Inquire about this phone →</a>
+  <a href="https://wa.me/${(window.DYNAMIC_CFG?.whatsapp||'').replace(/\D/g,'')}?text=${encodeURIComponent('Hi, I want to ask about ' + p.name)}" class="btn btn-ghost" target="_blank">Ask on WhatsApp</a>
+  
+  <!-- Share Button -->
+  <button class="btn btn-ghost" onclick="shareProduct('${p.name.replace(/'/g, "\\'")}')">🔗 Share</button>
+</div>
           </div>
 
           <div class="pd-note">
